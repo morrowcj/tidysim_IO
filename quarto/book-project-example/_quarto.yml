@@ -1,0 +1,25 @@
+project:
+  type: book
+
+book:
+  title: "Tidy I/O in a Simulation"
+  author: "Norah Jones"
+  date: "5/30/2026"
+  chapters:
+    - index.qmd
+    - intro.qmd
+    - summary.qmd
+    - references.qmd
+
+bibliography: references.bib
+
+format:
+  html:
+    theme:
+      - cosmo
+      - brand
+  pdf:
+    documentclass: scrreprt
+
+
+
