@@ -1,7 +1,10 @@
+from copy import deepcopy
 from dataclasses import dataclass, field
 
-from compact_variable import PoolGroup, CompactVariable, unpack_internal_compacts, CallerGroup
+from compact_variable import PoolGroup, CompactVariable, CallerGroup
 from modules.data_elements import timestamp_data_element
+from modules.info_map import make_group
+
 
 # # Data Organized by hierarchy
 # EXAMPLE_POOL_STRUCT = {
@@ -21,6 +24,24 @@ from modules.data_elements import timestamp_data_element
 #         }
 #     }
 # }
+
+
+def unpack_internal_compacts(source: dict, target: dict, inplace=False) -> dict | None:
+    target_copy = deepcopy(target)
+
+    for k, v in source.items():
+        if isinstance(v, dict):
+            unpack_internal_compacts(v, target_copy.setdefault(k, {}), True)
+        elif isinstance(v, CompactVariable):
+            target_copy[k] = v.__dict__
+        else:
+            target_copy[k] = v
+
+    if inplace:
+        target.update(target_copy)
+        return None
+
+    return target_copy
 
 @dataclass
 class CompactCallerGroup:
@@ -87,3 +108,14 @@ class CompactOutputPool:
 
     def to_dict(self) -> dict | None:
         return unpack_internal_compacts(self.pool, {}, False)
+
+if __name__ == '__main__':
+    # Test the main functionality
+    group = make_group(group = "A")
+    x = CompactVariable("x")
+    y = CompactVariable("y")
+    for i in range(10):
+        x.append(i, i*2, group = group)
+        y.append(i, i**2, group = group)
+
+    x.to_dict()

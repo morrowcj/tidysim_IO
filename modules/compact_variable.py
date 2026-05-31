@@ -123,24 +123,6 @@ class CompactVariable:
 
         return df.pivot(index=time_col, columns=group_names)
 
-
-def unpack_internal_compacts(source: dict, target: dict, inplace=False) -> dict | None:
-    target_copy = deepcopy(target)
-
-    for k, v in source.items():
-        if isinstance(v, dict):
-            unpack_internal_compacts(v, target_copy.setdefault(k, {}), True)
-        elif isinstance(v, CompactVariable):
-            target_copy[k] = v.__dict__
-        else:
-            target_copy[k] = v
-
-    if inplace:
-        target.update(target_copy)
-        return None
-
-    return target_copy
-
 # Custom Typing
 CallerGroup: TypeAlias = Dict[str, CompactVariable]
 ModuleGroup: TypeAlias = Dict[str, CallerGroup]
@@ -171,6 +153,7 @@ if __name__ == '__main__':
     y.append(3, height = 1)
     print(y.tidy_data_long())
     print(y.to_dict())
+    print(y.tidy_data_long().to_dict())
 
     # with groups
     z = CompactVariable("measurements")
