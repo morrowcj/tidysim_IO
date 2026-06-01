@@ -1,76 +1,100 @@
-import sys
+from modules.info_map import InfoMap, make_infomap
+from modules.time_series_records import TimeSeriesRecords
 
+import pandas as pd
 import numpy as np
 
-sys.path.append("modules")
 
-from output_pool import CompactOutputPool
-
-class ToySimulator:
+class Simulator:
     def __init__(self):
-        self.cvp = CompactOutputPool()
+        self.data_pool: TimeSeriesRecords = TimeSeriesRecords()
 
-    def simulate(self, n_time: int = 100):
+    def clear(self):
+        self.data_pool = TimeSeriesRecords()
+
+    def simulate(self, n_time: int = 100, sim_singles: bool = True, sim_subkey: bool = True, sim_nested: bool = True):
         for t in range(n_time):
-            self.measure_single_vars(t)
-            self.measure_multiple_vars(t)
-            # TODO: Do some stuff before the nested vars (save a snapshot for manipulation
 
-            self.measure_nested_vars(t)
+            if sim_singles:
+                self.record_single_variables(t)
+            if sim_subkey:
+                self.record_subkey_variables(t)
+            if sim_nested:
+                self.record_nested_variables(t)
 
-    def measure_single_vars(self, t):
-        for fld in range(5):
-            for var in range(10):
-                for crp in ["corn", "alfalfa"]:
-                    # daily vars
-                    group = dict(field = f"field_{fld}", crop = crp)
-                    x = (var / 2) ** np.abs(np.random.normal() * t)
-                    var_name = f"variable_number_{var}"
-                    self.cvp.add_variable(t, "FieldManager", "measure_field_variable", var_name, group=group, value = x)
-                    # periodic vars
-                    periodic_i = 0
-                    if t % 10 == 0:
-                        periodic_name = f"periodic_variable_{var}"
-                        y = 0.25 * t + np.random.random()
-                        self.cvp.add_variable(
-                            t, "FieldManager", "measure_field_variable", periodic_name, group=group, value = y
+    def record_single_variables(self, time: int) -> None:
+        address_list = zip(
+            ["FieldManager", "FieldManager", "HarvestManager"],  # module
+            ["measure_field", "measure_crop", "measure_harvest"]  # caller
+        )
+        for module, caller in address_list:
+            for field in [f"field_{i}" for i in range(5)]:
+                for variable in ["x", "y", "z"]:
+                    for crop in ["alfalfa", "corn"]:
+
+                        info_map = make_infomap(
+                            module, caller, variable, "cm",
+                            field=field, crop=crop
                         )
-                        periodic_i += 1
 
-    def measure_multiple_vars(self, t):
-        for fld in range(5):
-            for lyr in range(3):
-                # dictionary of grouped data, measured daily
-                group = dict(field=f"field_{fld}", soil_layer=lyr)
-                data = dict(
-                    water_content=0.2 + (0.01 * lyr) + np.random.normal(scale=0.1),
-                    phosphorus=.8 + np.random.normal(scale=0.2),
-                    nitrogen=.5 + np.random.normal(scale=0.2),
-                    has_ants=True if fld == 1 or lyr == 0 else False,
+                        # measure a few variables only periodically
+                        if variable in [f"var_{n}" for n in [8, 9]] and time % 2 != 0:
+                            continue
+
+                        x = 0.25 * time + np.random.normal(scale=3)
+
+                        self.data_pool.append_by_map(t=time, info_map=info_map, value=x)
+
+    def record_subkey_variables(self, time: int) -> None:
+
+        for field in [f"field_{i}" for i in range(2)]:
+            for soil_layer in range(3):
+                info_map = make_infomap(
+                    "Soil", "measure_soil_attributes", "soil_nutrients",
+                    "kg/ha",  # probably need way to handle multiple units in production environ.
+                    field=field, soil_layer=soil_layer
                 )
 
-                # add some contextual components
-                if lyr == 0 and t % 3 == 0:
-                    data["value"] = "${0}".format(str(round(1000 + 100 * t * np.random.random(), 2)))
-                    group["herd"] = fld
-
-                self.cvp.add_variable(
-                    t, "SoilModule", "collect_soil_vars", "soil_variables", group=group, **data
+                self.data_pool.append_by_map(
+                    time, info_map,
+                    carbon=0.8 + np.random.normal(scale=0.2),
+                    nitrogen=0.3 + np.random.normal(scale=0.1),
+                    phosphorus=0.02 + np.random.normal(scale=0.05),
                 )
 
-    def measure_nested_vars(self, t):
-        lst = [t * x for x in [1, 2, 3]]
-        self.cvp.add_variable(
-            t, "NestedMod", "nest_some_data", "nested_vars", group=dict(nest_grp="list"),
-            nested_data=lst
+    def record_nested_variables(self, time: int) -> None:
+
+        self.data_pool.append_by_map(
+            time,
+            make_infomap("NestedData", "record_nested_data", "nested_list", "unitless"),
+            [time * x for x in [1, 2, 3]]
         )
-        tpl = ((t / x) if x > 0 else 0 for x in [1, 2, 3])
-        self.cvp.add_variable(
-            t, "NestedMod", "nest_some_data", "nested_vars", group=dict(nest_grp="tuple"),
-            nested_data=tpl
+
+        self.data_pool.append_by_map(
+            time,
+            make_infomap("NestedData", "record_nested_data", "nested_tuple", "unitless"),
+            ((time / x) if x > 0 else 0 for x in [1, 2, 3])
         )
-        dct = {"x" + str(x): x + t for x in [1, 2, 3]}
-        self.cvp.add_variable(
-            t, "NestedMod", "nest_some_data", "nested_vars", group=dict(nest_grp="dict"),
-            nested_data=dct
+
+        self.data_pool.append_by_map(
+            time,
+            make_infomap("NestedData", "record_nested_data", "nested_dict", "unitless"),
+            {"x" + str(x): x + time for x in [1, 2, 3]}
         )
+
+if __name__ == '__main__':
+    sim_machine = Simulator()
+    sim_machine.simulate(8)
+
+    print(pd.DataFrame(sim_machine.data_pool.records).head())
+
+    dfl = sim_machine.data_pool.tidy_data_long()
+    dfw = sim_machine.data_pool.tidy_data_wide()
+
+    print(dfl[["time", "field", "crop", "value"]])
+
+    dfl.loc[("FieldManager", "measure_field", "x"), ["time", "field", "crop", "value"]]
+
+    # value is an object type, so values for variable "x" still are treated as numeric even though complex
+    # data types are present elsewhere
+    dfl.loc[("FieldManager", "measure_field", "x"), "value"].reset_index(drop = True) < 1
