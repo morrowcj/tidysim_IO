@@ -1,12 +1,10 @@
 project:
   output-dir: ../docs
 
-
-title: "Tidy I/O in a Simulation"
-output-file: "tidy-simulation-io"
-search: true
-page-navigation: true
-
+#title: "Tidy I/O in a Simulation"
+#output-file: "tidy-simulation-io"
+#search: true
+#page-navigation: true
 
 # force the knitr engine instead of Jupyter.
 knitr: true

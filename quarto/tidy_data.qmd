@@ -1,5 +1,61 @@
 ---
-title: "RuFaS Soil and Crop evaluation"
-subtitle: "Analyzing results from evaluation farms"
-author: Clay J. Morrow
+title: "Tidy data and its virtues"
+subtitle: "Towards clean and highly usable temporal simulation data"
+authors:
+    - Clay J. Morrow
+date: today
+date_format: long
+
+project:
+  output-dir: ../docs
+
+knitr: true
+
+format:
+  html:
+    html-math-method: katex
+    df-print: kable
 ---
+
+Reviewer(s): [Names of Reviewers]
+Status: Draft
+
+```{r}
+#| echo: false
+#| message: false
+library(tidyverse)
+```
+
+
+# Introduction: Why data hygiene matters
+
+# Overview
+
+# Context
+
+# Example
+
+```{python}
+import sys
+sys.path.append("../modules")
+
+from simulator import Simulator
+```
+
+
+
+# Requirements
+
+# Milestones
+
+# Existing Solution
+
+# Proposed Solution
+
+## Scientific Solution
+
+## Technical Solution
+
+# Alternative Solutions
+
+# Testability Monitoring and Alerting
