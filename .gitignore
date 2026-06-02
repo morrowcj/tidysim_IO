@@ -1,3 +1,6 @@
 .idea
 .Rproj.user
 *.Rproj
+modules/__pycache__
+.Rhistory
+.RData

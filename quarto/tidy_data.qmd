@@ -24,38 +24,22 @@ Status: Draft
 #| echo: false
 #| message: false
 library(tidyverse)
+library(reticulate)
+getwd()
 ```
 
 
 # Introduction: Why data hygiene matters
 
-# Overview
-
-# Context
-
-# Example
 
 ```{python}
 import sys
-sys.path.append("../modules")
 
-from simulator import Simulator
+sys.path.append("..")
+
+from modules.simulator import Simulator
+
+# variables_pool : dict[str, dict[str, list[dict[str, Any]]]
 ```
 
 
-
-# Requirements
-
-# Milestones
-
-# Existing Solution
-
-# Proposed Solution
-
-## Scientific Solution
-
-## Technical Solution
-
-# Alternative Solutions
-
-# Testability Monitoring and Alerting
